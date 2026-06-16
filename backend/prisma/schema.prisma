@@ -1,0 +1,488 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ─── Enums ──────────────────────────────────────────────────────────────────
+
+enum Role {
+  student
+  instructor
+  admin
+}
+
+enum VerificationStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum ConsentType {
+  DPDP_PROFILE
+  DPDP_ASSESSMENT
+  DPDP_PROCTORING
+  DPDP_COMMUNICATION
+}
+
+enum AuditAction {
+  USER_REGISTERED
+  OTP_SENT
+  OTP_VERIFIED
+  LOGIN
+  LOGOUT
+  VERIFICATION_APPROVED
+  VERIFICATION_REJECTED
+  CONSENT_ACCEPTED
+  TOKEN_REFRESHED
+  GOOGLE_LOGIN
+  PASSWORD_RESET_REQUESTED
+  PASSWORD_RESET
+  PROFILE_UPDATED
+  ROLE_CHANGED
+  ASSESSMENT_STARTED
+  ASSESSMENT_SUBMITTED
+}
+
+enum ApplicationStatus {
+  APPLIED
+  SHORTLISTED
+  INTERVIEWED
+  OFFERED
+  REJECTED
+}
+
+enum OfferStatus {
+  PENDING
+  ACCEPTED
+  DECLINED
+}
+
+// ─── Core User ───────────────────────────────────────────────────────────────
+
+model User {
+  id            String    @id @default(uuid())
+  email         String    @unique
+  password_hash String    @default("")
+  google_id     String?   @unique
+  role          Role      @default(student)
+  is_active     Boolean   @default(true)
+  is_verified   Boolean   @default(false)
+  created_at    DateTime  @default(now())
+  updated_at    DateTime  @updatedAt
+
+  // Relations
+  pii               UserPII?
+  profile           Profile?
+  sessions          Session[]
+  otps              OTP[]
+  audit_logs        AuditLog[]
+  consent_records   ConsentRecord[]
+  verifications     Verification[]
+  assessment_sessions AssessmentSession[]
+  responses         Response[]
+  applications      Application[]
+  notifications     Notification[]
+  student           Student?
+
+  @@index([email])
+  @@index([role])
+  @@map("users")
+}
+
+// ─── PII (separated for privacy) ─────────────────────────────────────────────
+
+model UserPII {
+  id         String   @id @default(uuid())
+  user_id    String   @unique
+  full_name  String
+  phone      String?
+  dob        DateTime?
+  address    String?
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  user User @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@index([user_id])
+  @@map("user_pii")
+}
+
+// ─── Profile ─────────────────────────────────────────────────────────────────
+
+model Profile {
+  id              String    @id @default(uuid())
+  user_id         String    @unique
+  bio             String?
+  skills          String[]
+  experience_years Int?     @default(0)
+  resume_url      String?
+  linkedin_url    String?
+  github_url      String?
+  portfolio_url   String?
+  college_id      String?
+  cgpa            Float?
+  graduation_year Int?
+  created_at      DateTime  @default(now())
+  updated_at      DateTime  @updatedAt
+
+  user    User     @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  college College? @relation(fields: [college_id], references: [id])
+
+  @@index([user_id])
+  @@map("profiles")
+}
+
+// ─── College ──────────────────────────────────────────────────────────────────
+
+model College {
+  id           String   @id @default(uuid())
+  name         String
+  code         String   @unique
+  address      String?
+  website      String?
+  contact_email String?
+  is_active    Boolean  @default(true)
+  created_at   DateTime @default(now())
+  updated_at   DateTime @updatedAt
+
+  profiles      Profile[]
+  verifications Verification[]
+  students      Student[]
+
+  @@map("colleges")
+}
+
+// ─── Company ──────────────────────────────────────────────────────────────────
+
+model Company {
+  id           String   @id @default(uuid())
+  name         String
+  industry     String?
+  website      String?
+  logo_url     String?
+  contact_email String?
+  is_active    Boolean  @default(true)
+  created_at   DateTime @default(now())
+  updated_at   DateTime @updatedAt
+
+  jobs Job[]
+
+  @@index([id])
+  @@map("companies")
+}
+
+// ─── Job ──────────────────────────────────────────────────────────────────────
+
+model Job {
+  id          String    @id @default(uuid())
+  company_id  String
+  title       String
+  description String?
+  requirements String?
+  location    String?
+  salary_min  Float?
+  salary_max  Float?
+  is_active   Boolean   @default(true)
+  expires_at  DateTime?
+  created_at  DateTime  @default(now())
+  updated_at  DateTime  @updatedAt
+
+  company      Company       @relation(fields: [company_id], references: [id], onDelete: Cascade)
+  applications Application[]
+  offers       Offer[]
+
+  @@index([company_id])
+  @@map("jobs")
+}
+
+// ─── Assessment ───────────────────────────────────────────────────────────────
+
+model Assessment {
+  id          String   @id @default(uuid())
+  title       String
+  description String?
+  domain      String?
+  duration_minutes Int @default(60)
+  is_active   Boolean  @default(true)
+  created_at  DateTime @default(now())
+  updated_at  DateTime @updatedAt
+
+  questions           Question[]
+  assessment_sessions AssessmentSession[]
+
+  @@index([id])
+  @@map("assessments")
+}
+
+// ─── Question ─────────────────────────────────────────────────────────────────
+
+model Question {
+  id            String   @id @default(uuid())
+  assessment_id String
+  text          String
+  options       Json?
+  correct_answer String?
+  difficulty    Int      @default(1)
+  domain        String?
+  created_at    DateTime @default(now())
+
+  assessment Assessment @relation(fields: [assessment_id], references: [id], onDelete: Cascade)
+  responses  Response[]
+
+  @@index([assessment_id])
+  @@map("questions")
+}
+
+// ─── Assessment Session ───────────────────────────────────────────────────────
+
+model AssessmentSession {
+  id            String    @id @default(uuid())
+  user_id       String
+  assessment_id String
+  started_at    DateTime  @default(now())
+  ended_at      DateTime?
+  is_completed  Boolean   @default(false)
+  created_at    DateTime  @default(now())
+
+  user       User       @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  assessment Assessment @relation(fields: [assessment_id], references: [id])
+  responses  Response[]
+  score      Score?
+
+  @@index([user_id])
+  @@index([assessment_id])
+  @@map("assessment_sessions")
+}
+
+// ─── Response ─────────────────────────────────────────────────────────────────
+
+model Response {
+  id          String   @id @default(uuid())
+  session_id  String
+  user_id     String
+  question_id String
+  answer      String?
+  is_correct  Boolean?
+  time_taken  Int?
+  created_at  DateTime @default(now())
+
+  session  AssessmentSession @relation(fields: [session_id], references: [id], onDelete: Cascade)
+  user     User              @relation(fields: [user_id], references: [id])
+  question Question          @relation(fields: [question_id], references: [id])
+
+  @@index([session_id])
+  @@index([user_id])
+  @@map("responses")
+}
+
+// ─── Score ────────────────────────────────────────────────────────────────────
+
+model Score {
+  id           String   @id @default(uuid())
+  session_id   String   @unique
+  raw_score    Float
+  scaled_score Float?
+  percentile   Float?
+  domain_scores Json?
+  computed_at  DateTime @default(now())
+
+  session AssessmentSession @relation(fields: [session_id], references: [id], onDelete: Cascade)
+
+  @@map("scores")
+}
+
+// ─── Application ─────────────────────────────────────────────────────────────
+
+model Application {
+  id         String            @id @default(uuid())
+  user_id    String
+  job_id     String
+  status     ApplicationStatus @default(APPLIED)
+  applied_at DateTime          @default(now())
+  updated_at DateTime          @updatedAt
+
+  user   User  @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  job    Job   @relation(fields: [job_id], references: [id], onDelete: Cascade)
+  offers Offer[]
+
+  @@index([user_id])
+  @@map("applications")
+}
+
+// ─── Offer ────────────────────────────────────────────────────────────────────
+
+model Offer {
+  id             String      @id @default(uuid())
+  application_id String
+  job_id         String
+  salary         Float?
+  joining_date   DateTime?
+  status         OfferStatus @default(PENDING)
+  offer_letter   String?
+  created_at     DateTime    @default(now())
+  updated_at     DateTime    @updatedAt
+
+  application Application @relation(fields: [application_id], references: [id], onDelete: Cascade)
+  job         Job         @relation(fields: [job_id], references: [id])
+
+  @@map("offers")
+}
+
+// ─── Verification ─────────────────────────────────────────────────────────────
+
+model Verification {
+  id          String             @id @default(uuid())
+  user_id     String
+  college_id  String?
+  status      VerificationStatus @default(PENDING)
+  notes       String?
+  verified_at DateTime?
+  created_at  DateTime           @default(now())
+  updated_at  DateTime           @updatedAt
+
+  user    User     @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  college College? @relation(fields: [college_id], references: [id])
+
+  @@index([user_id])
+  @@map("verifications")
+}
+
+// ─── Consent Record ───────────────────────────────────────────────────────────
+
+model ConsentRecord {
+  id           String      @id @default(uuid())
+  user_id      String
+  consent_type ConsentType
+  accepted     Boolean
+  ip_address   String?
+  user_agent   String?
+  accepted_at  DateTime    @default(now())
+
+  user User @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@index([user_id])
+  @@map("consent_records")
+}
+
+// ─── Audit Log ────────────────────────────────────────────────────────────────
+
+model AuditLog {
+  id         String      @id @default(uuid())
+  user_id    String?
+  action     AuditAction
+  metadata   Json?
+  ip_address String?
+  user_agent String?
+  created_at DateTime    @default(now())
+
+  user User? @relation(fields: [user_id], references: [id], onDelete: SetNull)
+
+  @@index([user_id])
+  @@map("audit_logs")
+}
+
+// ─── OTP ─────────────────────────────────────────────────────────────────────
+
+model OTP {
+  id         String   @id @default(uuid())
+  user_id    String
+  code       String
+  purpose    String   @default("VERIFY")
+  expires_at DateTime
+  used       Boolean  @default(false)
+  attempts   Int      @default(0)
+  created_at DateTime @default(now())
+
+  user User @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@index([user_id])
+  @@map("otps")
+}
+
+// ─── Session ──────────────────────────────────────────────────────────────────
+
+model Session {
+  id            String   @id @default(uuid())
+  user_id       String
+  refresh_token String   @unique
+  device        String?
+  ip_address    String?
+  expires_at    DateTime
+  created_at    DateTime @default(now())
+  updated_at    DateTime @updatedAt
+
+  user User @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@index([user_id])
+  @@map("sessions")
+}
+
+// ─── Notification ─────────────────────────────────────────────────────────────
+
+model Notification {
+  id          String   @id @default(uuid())
+  user_id     String
+  title       String
+  description String
+  type        String   // e.g. SYSTEM, PLACEMENTS, APPLICATION, VERIFICATION, etc.
+  read        Boolean  @default(false)
+  created_at  DateTime @default(now())
+
+  user        User     @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@index([user_id])
+  @@map("notifications")
+}
+
+// ─── Student Learning Analytics (Day 8 Module) ──────────────────────────────
+
+model Department {
+  id         String    @id @default(uuid())
+  name       String    @unique
+  code       String    @unique
+  students   Student[]
+  created_at DateTime  @default(now())
+  updated_at DateTime  @updatedAt
+
+  @@map("departments")
+}
+
+model Skill {
+  id         String    @id @default(uuid())
+  name       String    @unique
+  category   String    // e.g. Frontend, Backend, Mobile, DevOps, Database
+  students   Student[] @relation("StudentSkills")
+  created_at DateTime  @default(now())
+  updated_at DateTime  @updatedAt
+
+  @@map("skills")
+}
+
+model Student {
+  id                String      @id @default(uuid())
+  student_id        String      @unique // e.g. STU001
+  name              String
+  email             String      @unique
+  phone             String?
+  department_id     String
+  department        Department  @relation(fields: [department_id], references: [id], onDelete: Cascade)
+  skills            Skill[]     @relation("StudentSkills")
+  status            String      @default("Active") // Active, Inactive, Placed
+  performance_score Float       @default(0.0) // E.g. Average performance score (0-100)
+  completed_courses Int         @default(0)
+  user_id           String?     @unique
+  user              User?       @relation(fields: [user_id], references: [id], onDelete: SetNull)
+  college_id        String?     @map("college_id")
+  college           College?    @relation(fields: [college_id], references: [id], onDelete: SetNull)
+  created_at        DateTime    @default(now())
+  updated_at        DateTime    @updatedAt
+
+  @@map("students")
+}

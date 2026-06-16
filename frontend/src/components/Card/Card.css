@@ -1,0 +1,22 @@
+.card {
+  background: #ffffff;
+  border: 1px solid #E2E8F0;
+  border-radius: 12px;
+}
+
+.card--pad-sm  { padding: 16px; }
+.card--pad-md  { padding: 24px; }
+.card--pad-lg  { padding: 32px; }
+
+.card--shadow-sm  { box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
+.card--shadow-md  { box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+.card--shadow-none{ box-shadow: none; }
+
+.card--hover {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  cursor: pointer;
+}
+.card--hover:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(91, 141, 239, 0.12);
+}

@@ -1,0 +1,72 @@
+/* Custom styling for the PlaceMux Landing Page */
+
+/* Soft background gradients */
+.bg-light-gradient {
+  background: linear-gradient(135deg, #ffffff 0%, #f0f7ff 50%, #e6f0fa 100%);
+}
+
+/* Floating Animations for Hero Icons */
+@keyframes float-1 {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-10px) scale(1.02); }
+}
+
+@keyframes float-2 {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(8px) scale(0.98); }
+}
+
+@keyframes float-3 {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-6px) scale(1.03); }
+}
+
+@keyframes float-4 {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(7px) scale(0.97); }
+}
+
+.animate-float-1 {
+  animation: float-1 5s ease-in-out infinite;
+}
+
+.animate-float-2 {
+  animation: float-2 6s ease-in-out infinite;
+}
+
+.animate-float-3 {
+  animation: float-3 5.5s ease-in-out infinite;
+}
+
+.animate-float-4 {
+  animation: float-4 6.5s ease-in-out infinite;
+}
+
+/* Glassmorphism details */
+.glass-panel {
+  background: rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+}
+
+/* Dotted path animations (optional, looks very cool if animated) */
+@keyframes dash {
+  to {
+    stroke-dashoffset: -20;
+  }
+}
+
+.animate-dash-path {
+  stroke-dasharray: 6 6;
+  animation: dash 30s linear infinite;
+}
+
+/* Smooth transition for hover effects */
+.hover-scale {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.hover-scale:hover {
+  transform: translateY(-2px);
+}

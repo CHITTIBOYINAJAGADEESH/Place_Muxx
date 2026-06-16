@@ -1,0 +1,233 @@
+/* Shared styles for all auth pages (Login, Register, OTP, Consent) */
+
+.auth-page {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.auth-page-header { display: flex; flex-direction: column; gap: 6px; }
+
+.auth-page-title {
+  font-size: 24px;
+  font-weight: 700;
+  color: #1E293B;
+  margin: 0;
+  letter-spacing: -0.4px;
+}
+
+.auth-page-sub {
+  font-size: 14px;
+  color: #64748B;
+  margin: 0;
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.auth-form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+/* Alert */
+.auth-alert {
+  padding: 12px 16px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.auth-alert--error {
+  background: #FEE2E2;
+  color: #991B1B;
+  border: 1px solid #FECACA;
+}
+
+.auth-alert--success {
+  background: #DCFCE7;
+  color: #166534;
+  border: 1px solid #BBF7D0;
+}
+
+/* Footer link */
+.auth-page-footer {
+  font-size: 14px;
+  color: #64748B;
+  text-align: center;
+  margin: 0;
+}
+
+.auth-link {
+  color: #5B8DEF;
+  font-weight: 600;
+  text-decoration: none;
+}
+.auth-link:hover { text-decoration: underline; }
+
+/* Password toggle button */
+.input-toggle-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 16px;
+  padding: 2px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+}
+
+/* Role selector */
+.auth-role-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.auth-role-label {
+  font-size: 13px;
+  font-weight: 500;
+  color: #1E293B;
+}
+
+.auth-role-cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.auth-role-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 14px 8px;
+  background: #fff;
+  border: 1.5px solid #E2E8F0;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.18s ease;
+  text-align: center;
+}
+
+.auth-role-card:hover {
+  border-color: #5B8DEF;
+  background: #EBF2FF;
+}
+
+.auth-role-card--active {
+  border-color: #5B8DEF;
+  background: #EBF2FF;
+  box-shadow: 0 0 0 2px rgba(91, 141, 239, 0.2);
+}
+
+.auth-role-card-icon { font-size: 22px; }
+.auth-role-card-name { font-size: 12px; font-weight: 600; color: #1E293B; }
+.auth-role-card-desc { font-size: 10px; color: #94A3B8; line-height: 1.3; }
+
+/* OTP Boxes */
+.otp-boxes {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+}
+
+.otp-box-input {
+  width: 52px;
+  height: 58px;
+  text-align: center;
+  font-size: 22px;
+  font-weight: 700;
+  color: #1E293B;
+  background: #fff;
+  border: 1.5px solid #E2E8F0;
+  border-radius: 10px;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  font-family: 'Inter', sans-serif;
+}
+
+.otp-box-input:focus {
+  border-color: #5B8DEF;
+  box-shadow: 0 0 0 3px rgba(91, 141, 239, 0.15);
+}
+
+.otp-box-input--filled {
+  border-color: #6FCF97;
+  background: #F0FDF4;
+}
+
+/* Consent */
+.consent-items { display: flex; flex-direction: column; gap: 12px; }
+
+.consent-item {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  padding: 16px;
+  background: #fff;
+  border: 1.5px solid #E2E8F0;
+  border-radius: 10px;
+  transition: border-color 0.2s;
+}
+
+.consent-item--accepted { border-color: #6FCF97; background: #F0FDF4; }
+
+.consent-item-icon { font-size: 24px; flex-shrink: 0; margin-top: 2px; }
+
+.consent-item-body { flex: 1; }
+
+.consent-item-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #1E293B;
+  margin: 0 0 4px;
+}
+
+.consent-item-desc {
+  font-size: 13px;
+  color: #64748B;
+  margin: 0;
+  line-height: 1.5;
+}
+
+.consent-item-check {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  border: 1.5px solid #E2E8F0;
+  background: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 2px;
+  transition: all 0.15s;
+  cursor: pointer;
+}
+
+.consent-item-check--checked {
+  background: #6FCF97;
+  border-color: #6FCF97;
+  color: #fff;
+}
+
+.consent-dpdp-notice {
+  padding: 12px 14px;
+  background: #EBF2FF;
+  border: 1px solid #BFDBFE;
+  border-radius: 8px;
+  font-size: 12px;
+  color: #1E40AF;
+  line-height: 1.5;
+}
+
+@media (max-width: 500px) {
+  .auth-form-row { grid-template-columns: 1fr; }
+  .auth-role-cards { grid-template-columns: 1fr 1fr 1fr; }
+  .otp-box-input { width: 44px; height: 50px; font-size: 18px; }
+}
