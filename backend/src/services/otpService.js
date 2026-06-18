@@ -39,6 +39,8 @@ const createAndSendOTP = async (userId, email, name, purpose = 'VERIFY') => {
         },
     });
 
+    console.log(`[DEVELOPMENT] Generated OTP for ${email} (${purpose}): ${code}`);
+
     if (purpose === 'RESET_PASSWORD') {
         await (0, emailService_1.sendPasswordResetEmail)(email, name, code);
     } else {
@@ -47,7 +49,7 @@ const createAndSendOTP = async (userId, email, name, purpose = 'VERIFY') => {
 };
 exports.createAndSendOTP = createAndSendOTP;
 
-const verifyOTPCode = async (userId, code, purpose = 'VERIFY') => {
+const verifyOTPCode = async (userId, code, purpose = 'VERIFY', markAsUsed = true) => {
     const otp = await database_1.prisma.oTP.findFirst({
         where: {
             user_id: userId,
@@ -61,10 +63,12 @@ const verifyOTPCode = async (userId, code, purpose = 'VERIFY') => {
 
     // Check if attempts exceeded
     if (otp.attempts >= 5) {
-        await database_1.prisma.oTP.update({
-            where: { id: otp.id },
-            data: { used: true },
-        });
+        if (markAsUsed) {
+            await database_1.prisma.oTP.update({
+                where: { id: otp.id },
+                data: { used: true },
+            });
+        }
         return false;
     }
 
@@ -78,7 +82,7 @@ const verifyOTPCode = async (userId, code, purpose = 'VERIFY') => {
         });
 
         // Invalidate if max attempts reached
-        if (updatedOtp.attempts >= 5) {
+        if (updatedOtp.attempts >= 5 && markAsUsed) {
             await database_1.prisma.oTP.update({
                 where: { id: otp.id },
                 data: { used: true },
@@ -88,10 +92,12 @@ const verifyOTPCode = async (userId, code, purpose = 'VERIFY') => {
     }
 
     // Mark as used
-    await database_1.prisma.oTP.update({
-        where: { id: otp.id },
-        data: { used: true },
-    });
+    if (markAsUsed) {
+        await database_1.prisma.oTP.update({
+            where: { id: otp.id },
+            data: { used: true },
+        });
+    }
 
     return true;
 };

@@ -48,6 +48,9 @@ enum AuditAction {
   ROLE_CHANGED
   ASSESSMENT_STARTED
   ASSESSMENT_SUBMITTED
+  CRUD_CREATE
+  CRUD_UPDATE
+  CRUD_DELETE
 }
 
 enum ApplicationStatus {

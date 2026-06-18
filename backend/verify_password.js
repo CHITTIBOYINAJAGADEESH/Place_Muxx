@@ -4,7 +4,7 @@ const prisma = new PrismaClient();
 
 async function main() {
   const user = await prisma.user.findUnique({
-    where: { email: 'jagadeeshchittiboyina07@gmail.com' }
+    where: { email: 'chmahendravarma3@gmail.com' }
   });
 
   if (!user) {
@@ -21,8 +21,8 @@ async function main() {
     password_hash: user.password_hash
   });
 
-  const isMatch = await bcrypt.compare('Password123', user.password_hash);
-  console.log("Password 'Password123' matches hash?", isMatch);
+  const isMatch = await bcrypt.compare('PlaceMuxPass123!', user.password_hash);
+  console.log("Password 'PlaceMuxPass123!' matches hash?", isMatch);
 }
 
 main().catch(console.error).finally(() => prisma.$disconnect());

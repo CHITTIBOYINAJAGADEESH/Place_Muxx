@@ -27,6 +27,7 @@ const StudentsPage = lazy(() => import("../pages/DashboardPage/StudentsPage"));
 const ReportsPage = lazy(() => import("../pages/DashboardPage/ReportsPage"));
 const CandidatesPage = lazy(() => import("../pages/DashboardPage/CandidatesPage"));
 const LearningAnalyticsPage = lazy(() => import("../pages/DashboardPage/LearningAnalyticsPage"));
+const ManagementDashboard = lazy(() => import("../pages/DashboardPage/ManagementDashboard"));
 
 const StudentLoginPage = lazy(
   () => import("../pages/LoginPage/StudentLoginPage"),
@@ -118,7 +119,7 @@ const AppRouter = () => (
         path="/login/admin"
         element={
           <GuestRoute>
-            <CompanyLoginPage />
+            <AdminLoginPage />
           </GuestRoute>
         }
       />
@@ -185,6 +186,7 @@ const AppRouter = () => (
         <Route path="reports" element={<ProtectedRoute allowedRoles={["instructor", "admin"]}><ReportsPage /></ProtectedRoute>} />
         <Route path="candidates" element={<ProtectedRoute allowedRoles={["admin"]}><CandidatesPage /></ProtectedRoute>} />
         <Route path="analytics" element={<ProtectedRoute allowedRoles={["instructor", "admin"]}><LearningAnalyticsPage /></ProtectedRoute>} />
+        <Route path="management" element={<ProtectedRoute allowedRoles={["admin"]}><ManagementDashboard /></ProtectedRoute>} />
       </Route>
 
       {/* 404 */}

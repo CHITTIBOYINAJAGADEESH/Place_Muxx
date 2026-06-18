@@ -98,3 +98,59 @@ exports.assessmentSubmitSchema = zod_1.z.object({
         multipleFacesCount: zod_1.z.number().nonnegative().optional(),
     }).optional(),
 });
+
+// Student CRUD schemas
+exports.studentCreateSchema = zod_1.z.object({
+    student_id: zod_1.z.string().min(2, 'Student ID must be at least 2 characters'),
+    name: zod_1.z.string().min(2, 'Name must be at least 2 characters'),
+    email: zod_1.z.string().email('Invalid email address'),
+    phone: zod_1.z.string().optional().nullable(),
+    department_id: zod_1.z.string().uuid('Invalid department ID'),
+    status: zod_1.z.enum(['Active', 'Inactive', 'Placed']).default('Active'),
+    performance_score: zod_1.z.number().min(0).max(100).optional().default(0),
+    completed_courses: zod_1.z.number().int().nonnegative().optional().default(0),
+    college_id: zod_1.z.string().uuid('Invalid college ID').optional().nullable(),
+});
+exports.studentUpdateSchema = exports.studentCreateSchema.partial();
+
+// Company CRUD schemas
+exports.companyCreateSchema = zod_1.z.object({
+    name: zod_1.z.string().min(2, 'Name must be at least 2 characters'),
+    industry: zod_1.z.string().optional().nullable(),
+    website: zod_1.z.string().url('Invalid URL format').or(zod_1.z.string().length(0)).optional().nullable(),
+    contact_email: zod_1.z.string().email('Invalid email address').optional().nullable(),
+    is_active: zod_1.z.boolean().optional().default(true),
+});
+exports.companyUpdateSchema = exports.companyCreateSchema.partial();
+
+// Admin Job CRUD schemas
+exports.adminJobCreateSchema = zod_1.z.object({
+    company_id: zod_1.z.string().uuid('Invalid company ID'),
+    title: zod_1.z.string().min(2, 'Title must be at least 2 characters'),
+    description: zod_1.z.string().optional().nullable(),
+    requirements: zod_1.z.string().optional().nullable(),
+    location: zod_1.z.string().optional().nullable(),
+    salary_min: zod_1.z.number().nonnegative().optional().nullable(),
+    salary_max: zod_1.z.number().nonnegative().optional().nullable(),
+    expires_at: zod_1.z.string().datetime('Invalid ISO datetime').or(zod_1.z.string().length(0)).optional().nullable(),
+    is_active: zod_1.z.boolean().optional().default(true),
+});
+exports.adminJobUpdateSchema = exports.adminJobCreateSchema.partial();
+
+// Assessment CRUD schemas
+exports.assessmentCreateSchema = zod_1.z.object({
+    title: zod_1.z.string().min(2, 'Title must be at least 2 characters'),
+    description: zod_1.z.string().optional().nullable(),
+    domain: zod_1.z.string().optional().nullable(),
+    duration_minutes: zod_1.z.number().int().positive().optional().default(60),
+    is_active: zod_1.z.boolean().optional().default(true),
+});
+exports.assessmentUpdateSchema = exports.assessmentCreateSchema.partial();
+
+// Application CRUD schemas
+exports.applicationCreateSchema = zod_1.z.object({
+    user_id: zod_1.z.string().uuid('Invalid user ID'),
+    job_id: zod_1.z.string().uuid('Invalid job ID'),
+    status: zod_1.z.enum(['APPLIED', 'SHORTLISTED', 'INTERVIEWED', 'OFFERED', 'REJECTED']).default('APPLIED'),
+});
+exports.applicationUpdateSchema = exports.applicationCreateSchema.partial();

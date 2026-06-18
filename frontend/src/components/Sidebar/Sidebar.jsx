@@ -28,15 +28,24 @@ const Sidebar = ({ isOpen, onClose, onOpenHelp }) => {
         { label: "Settings", path: "/dashboard/settings", icon: "settings" },
       ];
     }
-    if (user?.role === "admin" || user?.role === "company") {
+    if (user?.role === "admin") {
       return [
         { label: "Dashboard", path: "/dashboard", icon: "grid" },
+        { label: "Record Manager", path: "/dashboard/management", icon: "list" },
         { label: "Learning Analytics", path: "/dashboard/analytics", icon: "grid" },
         { label: "Students", path: "/dashboard/students", icon: "list" },
         { label: "Placement Reports", path: "/dashboard/reports", icon: "clipboard" },
         { label: "Jobs", path: "/dashboard/jobs", icon: "briefcase" },
         { label: "Candidates", path: "/dashboard/candidates", icon: "list" },
-        { label: "Assessments", path: "/dashboard/assessments", icon: "clipboard" },
+        { label: "Notifications", path: "/dashboard/notifications", icon: "bell" },
+        { label: "Settings", path: "/dashboard/settings", icon: "settings" },
+      ];
+    }
+    if (user?.role === "company") {
+      return [
+        { label: "Dashboard", path: "/dashboard", icon: "grid" },
+        { label: "Jobs", path: "/dashboard/jobs", icon: "briefcase" },
+        { label: "Candidates", path: "/dashboard/candidates", icon: "list" },
         { label: "Applications", path: "/dashboard/applications", icon: "list" },
         { label: "Notifications", path: "/dashboard/notifications", icon: "bell" },
         { label: "Settings", path: "/dashboard/settings", icon: "settings" },

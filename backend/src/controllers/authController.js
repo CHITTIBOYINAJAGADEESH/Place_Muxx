@@ -45,7 +45,8 @@ const register = async (req, res) => {
         return;
     }
     const { full_name, email, phone, password, role } = parsed.data;
-    const existing = await database_1.prisma.user.findUnique({ where: { email } });
+    const emailNormalized = email.toLowerCase();
+    const existing = await database_1.prisma.user.findUnique({ where: { email: emailNormalized } });
     if (existing) {
         (0, response_1.sendError)(res, 'Email already registered', 409);
         return;
@@ -53,7 +54,7 @@ const register = async (req, res) => {
     const password_hash = await bcryptjs_1.default.hash(password, 12);
     const user = await database_1.prisma.user.create({
         data: {
-            email,
+            email: emailNormalized,
             password_hash,
             role: role,
             pii: {
@@ -66,7 +67,7 @@ const register = async (req, res) => {
         },
         include: { pii: true },
     });
-    await (0, otpService_1.createAndSendOTP)(user.id, email, full_name, 'VERIFY');
+    await (0, otpService_1.createAndSendOTP)(user.id, emailNormalized, full_name, 'VERIFY');
     await (0, auditService_1.logAudit)({
         userId: user.id,
         action: 'USER_REGISTERED',
@@ -92,8 +93,9 @@ const login = async (req, res) => {
         return;
     }
     const { email, password, college_id, department_id } = parsed.data;
+    const emailNormalized = email.toLowerCase();
     const user = await database_1.prisma.user.findUnique({
-        where: { email },
+        where: { email: emailNormalized },
         include: { pii: true },
     });
     if (!user || !user.is_active) {
@@ -189,15 +191,17 @@ const verifyOTP = async (req, res) => {
         return;
     }
     const { email, otp, purpose } = parsed.data;
+    const emailNormalized = email.toLowerCase();
     const user = await database_1.prisma.user.findUnique({
-        where: { email },
+        where: { email: emailNormalized },
         include: { pii: true },
     });
     if (!user) {
         (0, response_1.sendError)(res, 'User not found', 404);
         return;
     }
-    const isValid = await (0, otpService_1.verifyOTPCode)(user.id, otp, purpose);
+    const markAsUsed = purpose !== 'RESET_PASSWORD';
+    const isValid = await (0, otpService_1.verifyOTPCode)(user.id, otp, purpose, markAsUsed);
     if (!isValid) {
         (0, response_1.sendError)(res, 'Invalid or expired OTP', 400);
         return;
@@ -357,13 +361,14 @@ const forgotPassword = async (req, res) => {
         return;
     }
     const { email } = parsed.data;
-    const user = await database_1.prisma.user.findUnique({ where: { email }, include: { pii: true } });
+    const emailNormalized = email.toLowerCase();
+    const user = await database_1.prisma.user.findUnique({ where: { email: emailNormalized }, include: { pii: true } });
     // Always respond success to prevent email enumeration
     if (!user) {
         (0, response_1.sendSuccess)(res, null, 'If that email is registered, a reset OTP has been sent.');
         return;
     }
-    await (0, otpService_1.createAndSendOTP)(user.id, email, user.pii?.full_name || 'User', 'RESET_PASSWORD');
+    await (0, otpService_1.createAndSendOTP)(user.id, emailNormalized, user.pii?.full_name || 'User', 'RESET_PASSWORD');
     await (0, auditService_1.logAudit)({ userId: user.id, action: 'PASSWORD_RESET_REQUESTED', ipAddress: req.ip });
     (0, response_1.sendSuccess)(res, null, 'Password reset OTP sent to your email.');
 };
@@ -377,12 +382,13 @@ const resetPassword = async (req, res) => {
         return;
     }
     const { email, otp, new_password } = parsed.data;
-    const user = await database_1.prisma.user.findUnique({ where: { email } });
+    const emailNormalized = email.toLowerCase();
+    const user = await database_1.prisma.user.findUnique({ where: { email: emailNormalized } });
     if (!user) {
         (0, response_1.sendError)(res, 'User not found', 404);
         return;
     }
-    const isValid = await (0, otpService_1.verifyOTPCode)(user.id, otp, 'RESET_PASSWORD');
+    const isValid = await (0, otpService_1.verifyOTPCode)(user.id, otp, 'RESET_PASSWORD', true);
     if (!isValid) {
         (0, response_1.sendError)(res, 'Invalid or expired OTP', 400);
         return;
@@ -404,14 +410,15 @@ const sendOtp = async (req, res) => {
         (0, response_1.sendError)(res, 'Email is required', 400);
         return;
     }
-    const user = await database_1.prisma.user.findUnique({ where: { email }, include: { pii: true } });
+    const emailNormalized = email.toLowerCase();
+    const user = await database_1.prisma.user.findUnique({ where: { email: emailNormalized }, include: { pii: true } });
     if (!user) {
         (0, response_1.sendError)(res, 'No account found with this email', 404);
         return;
     }
-    await (0, otpService_1.createAndSendOTP)(user.id, email, user.pii?.full_name || 'User', 'VERIFY');
+    await (0, otpService_1.createAndSendOTP)(user.id, emailNormalized, user.pii?.full_name || 'User', 'VERIFY');
     await (0, auditService_1.logAudit)({ userId: user.id, action: 'OTP_SENT', metadata: { purpose: 'VERIFY' }, ipAddress: req.ip });
-    (0, response_1.sendSuccess)(res, { email }, 'OTP sent to your email.');
+    (0, response_1.sendSuccess)(res, { email: emailNormalized }, 'OTP sent to your email.');
 };
 exports.sendOtp = sendOtp;
 
@@ -423,7 +430,8 @@ const registerWithRole = (role) => async (req, res) => {
         return;
     }
     const { full_name, email, phone, password } = parsed.data;
-    const existing = await database_1.prisma.user.findUnique({ where: { email } });
+    const emailNormalized = email.toLowerCase();
+    const existing = await database_1.prisma.user.findUnique({ where: { email: emailNormalized } });
     if (existing) {
         (0, response_1.sendError)(res, 'Email already registered', 409);
         return;
@@ -431,7 +439,7 @@ const registerWithRole = (role) => async (req, res) => {
     const password_hash = await bcryptjs_1.default.hash(password, 12);
     const user = await database_1.prisma.user.create({
         data: {
-            email,
+            email: emailNormalized,
             password_hash,
             role,
             pii: { create: { full_name, phone } },

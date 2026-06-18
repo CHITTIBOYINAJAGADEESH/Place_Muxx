@@ -3,8 +3,8 @@ const bcrypt = require('bcryptjs');
 const prisma = new PrismaClient();
 
 async function main() {
-  const email = "jagadeeshchittiboyina07@gmail.com";
-  const newPassword = "Password123";
+  const email = "chmahendravarma3@gmail.com";
+  const newPassword = "PlaceMuxPass123!";
   const passwordHash = await bcrypt.hash(newPassword, 12);
   
   await prisma.user.update({
