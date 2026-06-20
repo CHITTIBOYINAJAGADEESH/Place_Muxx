@@ -22,7 +22,7 @@ const schema = z.object({
     .min(8, "At least 8 characters")
     .regex(/[A-Z]/, "Include at least one uppercase letter")
     .regex(/[0-9]/, "Include at least one number"),
-  role: z.enum(["student", "instructor", "admin"]),
+  role: z.enum(["student", "instructor", "admin", "manager"]),
   agree: z
     .boolean()
     .refine((val) => val === true, "You must agree to the Terms & Conditions"),
@@ -110,7 +110,7 @@ const RegisterPage = () => {
 
         {/* Role Selector Segmented Controls */}
         <div className="flex bg-slate-100 p-1 rounded-xl">
-          {["student", "instructor", "admin"].map((r) => (
+          {["student", "instructor", "admin", "manager"].map((r) => (
             <button
               key={r}
               type="button"

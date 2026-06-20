@@ -168,6 +168,19 @@ const login = async (req, res) => {
     // Set HTTP-only Cookie
     setRefreshTokenCookie(res, refreshToken);
 
+    // Create LoginHistory entry
+    try {
+        await database_1.prisma.loginHistory.create({
+            data: {
+                user_id: user.id,
+                ip_address: req.ip,
+                user_agent: req.headers['user-agent'] || 'unknown',
+            }
+        });
+    } catch (e) {
+        console.error('Failed to create LoginHistory entry:', e);
+    }
+
     await (0, auditService_1.logAudit)({ userId: user.id, action: 'LOGIN', ipAddress: req.ip });
 
     (0, response_1.sendSuccess)(res, {

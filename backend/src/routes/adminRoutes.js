@@ -13,6 +13,10 @@ const validators = require("../validators");
 const router = (0, express_1.Router)();
 
 router.use(authMiddleware_1.authenticate);
+
+// Main dashboard statistics can be viewed by manager and company as well
+router.get("/dashboard", rbacMiddleware_1.authorize("admin", "manager", "company"), adminController_1.getAdminDashboard);
+
 router.use(rbacMiddleware_1.authorize("admin"));
 
 // Dynamic validators for CRUD entities
@@ -55,7 +59,6 @@ router.post("/crud/:entity", validateCreate, adminCrudController.createRecord);
 router.put("/crud/:entity/:id", validateUpdate, adminCrudController.updateRecord);
 router.delete("/crud/:entity/:id", adminCrudController.deleteRecord);
 
-router.get("/dashboard", adminController_1.getAdminDashboard);
 router.get("/users", adminController_1.getAdminUsers);
 router.patch("/users/:id/verify", adminController_1.verifyUser);
 router.patch("/users/:id/role", adminController_1.changeUserRole);

@@ -21,6 +21,8 @@ const collegeRoutes_1 = __importDefault(require("./routes/collegeRoutes"));
 const adminRoutes_1 = __importDefault(require("./routes/adminRoutes"));
 const notificationRoutes_1 = __importDefault(require("./routes/notificationRoutes"));
 const analyticsRoutes_1 = __importDefault(require("./routes/analyticsRoutes"));
+const userRoutes_1 = __importDefault(require("./routes/userRoutes"));
+const dashboardRoutes_1 = __importDefault(require("./routes/dashboardRoutes"));
 
 const errorHandler_1 = require("./middleware/errorHandler");
 const config_1 = require("./config/config");
@@ -135,7 +137,10 @@ app.get('/api/health', (_req, res) => {
 
 // ─── Routes ───────────────────────────────────────────────────────────────────
 app.use('/api/auth', authRoutes_1.default);
+app.use('/api', authRoutes_1.default);
 app.use('/api/profile', profileRoutes_1.default);
+app.use('/api/users', userRoutes_1.default);
+app.use('/api/dashboard', dashboardRoutes_1.default);
 app.use('/api/assessment', assessmentRoutes_1.default);
 app.use('/api/student', studentRoutes_1.default);
 app.use('/api/company', companyRoutes_1.default);

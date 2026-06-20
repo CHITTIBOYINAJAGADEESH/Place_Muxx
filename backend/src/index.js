@@ -14,6 +14,53 @@ const startServer = async () => {
         // Test DB connection
         await database_1.prisma.$connect();
         console.log('✅ Database connected successfully');
+
+        // Ensure roles are seeded
+        try {
+            const roleCount = await database_1.prisma.roleModel.count();
+            if (roleCount === 0) {
+                await database_1.prisma.roleModel.createMany({
+                    data: [
+                        { name: 'admin', description: 'Administrator with full system controls' },
+                        { name: 'manager', description: 'Manager with dashboard stats access' },
+                        { name: 'instructor', description: 'Instructor with student records access' },
+                        { name: 'student', description: 'Student with profile access' },
+                    ]
+                });
+                console.log('✅ Roles seeded successfully');
+            }
+        } catch (e) {
+            console.error('⚠️ Failed to seed roles:', e);
+        }
+
+        // Ensure manager user is seeded
+        try {
+            const managerExists = await database_1.prisma.user.findUnique({
+                where: { email: 'manager@placemux.com' }
+            });
+            if (!managerExists) {
+                const bcrypt = require('bcryptjs');
+                const passwordHash = await bcrypt.hash('Password123', 12);
+                await database_1.prisma.user.create({
+                    data: {
+                        email: 'manager@placemux.com',
+                        password_hash: passwordHash,
+                        role: 'manager',
+                        is_active: true,
+                        is_verified: true,
+                        pii: {
+                            create: {
+                                full_name: 'Demo Manager',
+                                phone: '+919999999999'
+                            }
+                        }
+                    }
+                });
+                console.log('✅ Demo Manager account seeded successfully: manager@placemux.com / Password123');
+            }
+        } catch (e) {
+            console.error('⚠️ Failed to seed manager user:', e);
+        }
         const server = app_1.default.listen(config_1.config.port, () => {
             console.log(`
 ╔══════════════════════════════════════════════╗

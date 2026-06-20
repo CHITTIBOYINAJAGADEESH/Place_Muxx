@@ -16,6 +16,7 @@ enum Role {
   student
   instructor
   admin
+  manager
 }
 
 enum VerificationStatus {
@@ -93,6 +94,7 @@ model User {
   applications      Application[]
   notifications     Notification[]
   student           Student?
+  login_histories   LoginHistory[]
 
   @@index([email])
   @@index([role])
@@ -488,4 +490,27 @@ model Student {
   updated_at        DateTime    @updatedAt
 
   @@map("students")
+}
+
+model RoleModel {
+  id          String   @id @default(uuid())
+  name        String   @unique
+  description String?
+  created_at  DateTime @default(now())
+  updated_at  DateTime @updatedAt
+
+  @@map("roles")
+}
+
+model LoginHistory {
+  id         String   @id @default(uuid())
+  user_id    String
+  ip_address String?
+  user_agent String?
+  login_time DateTime @default(now())
+
+  user User @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@index([user_id])
+  @@map("login_history")
 }

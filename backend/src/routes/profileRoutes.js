@@ -10,8 +10,9 @@ const rbacMiddleware_1 = require("../middleware/rbacMiddleware");
 const router = (0, express_1.Router)();
 
 router.use(authMiddleware_1.authenticate);
-router.use(rbacMiddleware_1.authorize("student", "instructor", "admin"));
+router.use(rbacMiddleware_1.authorize("student", "instructor", "admin", "manager"));
 
+router.get('/', profileController_1.getUserProfile);
 router.get('/me', profileController_1.getMyProfile);
 router.put('/me', profileController_1.updateProfile);
 

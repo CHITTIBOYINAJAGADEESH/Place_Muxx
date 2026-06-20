@@ -28,6 +28,14 @@ const Sidebar = ({ isOpen, onClose, onOpenHelp }) => {
         { label: "Settings", path: "/dashboard/settings", icon: "settings" },
       ];
     }
+    if (user?.role === "manager") {
+      return [
+        { label: "Dashboard", path: "/dashboard", icon: "grid" },
+        { label: "Profile", path: "/dashboard/profile", icon: "user" },
+        { label: "Notifications", path: "/dashboard/notifications", icon: "bell" },
+        { label: "Settings", path: "/dashboard/settings", icon: "settings" },
+      ];
+    }
     if (user?.role === "admin") {
       return [
         { label: "Dashboard", path: "/dashboard", icon: "grid" },

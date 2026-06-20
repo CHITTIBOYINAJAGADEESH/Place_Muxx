@@ -38,7 +38,7 @@ const DashboardPage = () => {
     setLoading(true);
     try {
       let endpoint = "/student/dashboard";
-      if (user?.role === "company" || user?.role === "admin") endpoint = "/admin/dashboard";
+      if (user?.role === "company" || user?.role === "admin" || user?.role === "manager") endpoint = "/admin/dashboard";
       else if (user?.role === "college" || user?.role === "instructor") endpoint = "/instructor/dashboard";
 
       const res = await apiClient.get(endpoint);
@@ -568,7 +568,7 @@ const DashboardPage = () => {
   }
 
   // ─── 4. Admin Dashboard ─────────────────────────────────────────────────────
-  if (user?.role === "admin" || user?.role === "company") {
+  if (user?.role === "admin" || user?.role === "company" || user?.role === "manager") {
     const stats = data?.stats || { 
       total_users: 0, 
       active_users: 0, 
@@ -587,10 +587,10 @@ const DashboardPage = () => {
         <div className="relative overflow-hidden bg-gradient-to-r from-red-600 to-orange-600 rounded-3xl p-8 text-white shadow-xl shadow-red-500/10">
           <div className="relative z-10 space-y-2 max-w-2xl">
             <span className="bg-white/10 backdrop-blur-md px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider">
-              Administrator Dashboard
+              {user?.role === "manager" ? "Manager Dashboard" : "Administrator Dashboard"}
             </span>
             <h1 className="text-3xl font-extrabold tracking-tight">
-              Admin Control Panel 👋
+              {user?.role === "manager" ? "Manager Control Panel 👋" : "Admin Control Panel 👋"}
             </h1>
             <p className="text-sm text-red-100/90 leading-relaxed">
               Monitor server audits, manage active sessions, view role distribution, and verify users.

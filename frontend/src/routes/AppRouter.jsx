@@ -175,13 +175,13 @@ const AppRouter = () => (
         }
       >
         <Route index element={<DashboardPage />} />
-        <Route path="profile" element={<ProtectedRoute allowedRoles={["student", "instructor", "admin"]}><ProfilePage /></ProtectedRoute>} />
+        <Route path="profile" element={<ProtectedRoute allowedRoles={["student", "instructor", "admin", "manager"]}><ProfilePage /></ProtectedRoute>} />
         <Route path="assessments" element={<ProtectedRoute allowedRoles={["student", "admin"]}><AssessmentsPage /></ProtectedRoute>} />
         <Route path="jobs" element={<ProtectedRoute allowedRoles={["student", "admin"]}><JobsPage /></ProtectedRoute>} />
         <Route path="applications" element={<ProtectedRoute allowedRoles={["student", "admin"]}><ApplicationsPage /></ProtectedRoute>} />
-        <Route path="messages" element={<ProtectedRoute allowedRoles={["student", "instructor", "admin"]}><MessagesPage /></ProtectedRoute>} />
-        <Route path="notifications" element={<ProtectedRoute allowedRoles={["student", "instructor", "admin"]}><NotificationsPage /></ProtectedRoute>} />
-        <Route path="settings" element={<ProtectedRoute allowedRoles={["student", "instructor", "admin"]}><SettingsPage /></ProtectedRoute>} />
+        <Route path="messages" element={<ProtectedRoute allowedRoles={["student", "instructor", "admin", "manager"]}><MessagesPage /></ProtectedRoute>} />
+        <Route path="notifications" element={<ProtectedRoute allowedRoles={["student", "instructor", "admin", "manager"]}><NotificationsPage /></ProtectedRoute>} />
+        <Route path="settings" element={<ProtectedRoute allowedRoles={["student", "instructor", "admin", "manager"]}><SettingsPage /></ProtectedRoute>} />
         <Route path="students" element={<ProtectedRoute allowedRoles={["instructor", "admin"]}><StudentsPage /></ProtectedRoute>} />
         <Route path="reports" element={<ProtectedRoute allowedRoles={["instructor", "admin"]}><ReportsPage /></ProtectedRoute>} />
         <Route path="candidates" element={<ProtectedRoute allowedRoles={["admin"]}><CandidatesPage /></ProtectedRoute>} />

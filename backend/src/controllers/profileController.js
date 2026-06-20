@@ -74,3 +74,31 @@ const updateProfile = async (req, res) => {
     (0, response_1.sendSuccess)(res, profile, 'Profile updated successfully.');
 };
 exports.updateProfile = updateProfile;
+
+const getUserProfile = async (req, res) => {
+    const userId = req.user.userId;
+    const user = await database_1.prisma.user.findUnique({
+        where: { id: userId },
+        include: {
+            pii: true,
+            login_histories: {
+                orderBy: { login_time: 'desc' },
+                take: 1
+            }
+        }
+    });
+
+    if (!user) {
+        (0, response_1.sendError)(res, 'User not found', 404);
+        return;
+    }
+
+    (0, response_1.sendSuccess)(res, {
+        name: user.pii?.full_name || user.email.split('@')[0],
+        email: user.email,
+        role: user.role,
+        last_login_time: user.login_histories[0]?.login_time || user.created_at,
+        account_status: user.is_active ? "Active" : "Inactive"
+    }, "User profile retrieved successfully.");
+};
+exports.getUserProfile = getUserProfile;

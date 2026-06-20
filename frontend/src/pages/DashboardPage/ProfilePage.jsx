@@ -8,9 +8,7 @@ import { toast } from "sonner";
 const ProfilePage = () => {
   const { user } = useAppSelector((s) => s.auth);
   
-  if (user?.role === "college" || user?.role === "company") {
-    return <Navigate to="/dashboard" replace />;
-  }
+  const [accountProfile, setAccountProfile] = useState(null);
   
   const [skills, setSkills] = useState([
     "JavaScript", "React.js", "Node.js", "Express", "PostgreSQL", "Data Structures", "Algorithms", "Tailwind CSS"
@@ -64,6 +62,15 @@ const ProfilePage = () => {
         }
       })
       .catch(err => console.error("Error loading departments:", err));
+
+    // Fetch account details
+    apiClient.get("/profile")
+      .then(res => {
+        if (res.data?.success) {
+          setAccountProfile(res.data.data);
+        }
+      })
+      .catch(err => console.error("Error loading account profile:", err));
   }, []);
 
   useEffect(() => {
@@ -286,6 +293,68 @@ const ProfilePage = () => {
       toast.error("Failed to save academic credentials.");
     }
   };
+
+  if (user?.role !== "student") {
+    return (
+      <div className="flex flex-col gap-8 max-w-2xl mx-auto pb-12 animate-fade-in">
+        {/* Page Header */}
+        <div>
+          <h1 className="text-3xl font-extrabold text-slate-900 tracking-tight mb-1.5">
+            User Profile
+          </h1>
+          <p className="text-sm text-slate-500">
+            View your account information and login details.
+          </p>
+        </div>
+
+        {/* Card: Account Info */}
+        <div className="bg-white border border-slate-100 rounded-3xl shadow-lg p-8">
+          <div className="flex items-center gap-6 pb-6 border-b border-slate-100 mb-6">
+            <div className="w-20 h-20 bg-blue-100 rounded-full flex items-center justify-center text-blue-700 font-extrabold text-2xl border-4 border-blue-50 shadow-inner">
+              {accountProfile?.name?.[0]?.toUpperCase() || user?.email?.[0]?.toUpperCase() || "U"}
+            </div>
+            <div>
+              <h4 className="text-2xl font-bold text-slate-800">{accountProfile?.name || user?.full_name || "User"}</h4>
+              <p className="text-sm text-slate-400 font-semibold capitalize mt-0.5">{accountProfile?.role || user?.role}</p>
+            </div>
+          </div>
+
+          <div className="space-y-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div>
+                <label className="text-[10px] font-black uppercase text-slate-400 block mb-1">Email Address</label>
+                <p className="text-sm font-semibold text-slate-700">{accountProfile?.email || user?.email}</p>
+              </div>
+              <div>
+                <label className="text-[10px] font-black uppercase text-slate-400 block mb-1">Role Assigned</label>
+                <p className="text-sm font-semibold text-slate-700 capitalize">{accountProfile?.role || user?.role}</p>
+              </div>
+              <div>
+                <label className="text-[10px] font-black uppercase text-slate-400 block mb-1">Account Status</label>
+                <div>
+                  <span className={`inline-block text-xs font-bold px-3 py-1 rounded-full ${
+                    accountProfile?.account_status === "Active" 
+                      ? "bg-green-50 text-green-700 border border-green-150" 
+                      : "bg-red-50 text-red-700 border border-red-150"
+                  }`}>
+                    {accountProfile?.account_status || "Active"}
+                  </span>
+                </div>
+              </div>
+              <div>
+                <label className="text-[10px] font-black uppercase text-slate-400 block mb-1">Last Login Time</label>
+                <p className="text-xs text-slate-500 font-semibold">
+                  {accountProfile?.last_login_time 
+                    ? new Date(accountProfile.last_login_time).toLocaleString() 
+                    : "N/A"}
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="flex flex-col gap-8 max-w-7xl mx-auto pb-12 animate-fade-in">
@@ -727,6 +796,40 @@ const ProfilePage = () => {
         {/* Right Column: Skills list & Resume upload */}
         <div className="lg:col-span-4 space-y-8">
           
+          {/* Card: Account Info */}
+          <div className="bg-white border border-slate-100 rounded-2xl shadow-sm p-6">
+            <h3 className="text-base font-bold text-slate-800 mb-5 flex items-center gap-2">
+              <User className="w-4 h-4 text-blue-600" />
+              Account Status & Info
+            </h3>
+            <div className="space-y-4">
+              <div>
+                <label className="text-[10px] font-bold uppercase text-slate-400 block mb-0.5">Role</label>
+                <p className="text-sm font-bold text-slate-800 capitalize">{accountProfile?.role || user?.role}</p>
+              </div>
+              <div>
+                <label className="text-[10px] font-bold uppercase text-slate-400 block mb-0.5">Account Status</label>
+                <div>
+                  <span className={`inline-block text-[10px] font-bold px-2.5 py-0.5 rounded-full ${
+                    accountProfile?.account_status === "Active" 
+                      ? "bg-green-50 text-green-700 border border-green-150" 
+                      : "bg-red-50 text-red-700 border border-red-150"
+                  }`}>
+                    {accountProfile?.account_status || "Active"}
+                  </span>
+                </div>
+              </div>
+              <div>
+                <label className="text-[10px] font-bold uppercase text-slate-400 block mb-0.5">Last Login Time</label>
+                <p className="text-xs text-slate-500 font-semibold">
+                  {accountProfile?.last_login_time 
+                    ? new Date(accountProfile.last_login_time).toLocaleString() 
+                    : "N/A"}
+                </p>
+              </div>
+            </div>
+          </div>
+
           {/* Card: Skills */}
           <div className="bg-white border border-slate-100 rounded-2xl shadow-sm p-6">
             <h3 className="text-base font-bold text-slate-800 mb-5 flex items-center gap-2">
